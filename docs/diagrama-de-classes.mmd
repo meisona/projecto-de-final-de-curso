@@ -1,0 +1,193 @@
+---
+title: ISPEKA — Sistema de Pagamento de Propinas · Diagrama de Classes (UML)
+---
+%% Diagrama de classes UML (Mermaid). Editável em https://mermaid.live
+%% Visibilidade: - privado · + público · # protegido   |   Multiplicidades: 1, 0..1, 0..*
+classDiagram
+    direction TB
+
+    %% ───────────── Utilizadores ─────────────
+    class Usuario {
+        <<abstract>>
+        -id : Integer
+        -nome : String
+        -email : String
+        -senhaHash : String
+        -ativo : Boolean
+        -tentativasFalhadas : Integer
+        -bloqueadoEm : DateTime [0..1]
+        -criadoEm : DateTime
+        +autenticar(identificador : String, senha : String) Boolean
+        +alterarSenha(senhaAtual : String, novaSenha : String) void
+        +pedirRedefinicaoSenha() RedefinicaoSenha
+        +estaBloqueado() Boolean
+        #registarTentativaFalhada() void
+    }
+
+    class Aluno {
+        -numeroMatricula : String
+        -bi : String [0..1]
+        -telefone : String [0..1]
+        -endereco : String [0..1]
+        -periodo : Periodo [0..1]
+        -anoIngresso : Integer
+        -anoAtual : Integer
+        +actualizarDadosPessoais(nome : String, email : String, telefone : String, endereco : String, periodo : Periodo) void
+        +consultarPropinas() List~Propina~
+        +propinasEmDivida() List~Propina~
+    }
+
+    class Tesoureiro {
+        +consultarResumo() ResumoTesouraria
+        +consultarMovimentos(filtros : FiltroMovimentos) List~MovimentoCarteira~
+        +emitirSegundaVia(pagamentos : List~Pagamento~) Recibo
+    }
+
+    class Administrador {
+        +aplicarMultas() Integer
+        +activarPropina(propina : Propina, activa : Boolean) void
+        +desbloquearConta(usuario : Usuario) void
+    }
+
+    class RedefinicaoSenha {
+        -id : Integer
+        -tokenHash : String
+        -expiraEm : DateTime
+        -usadoEm : DateTime [0..1]
+        -ip : String [0..1]
+        -criadoEm : DateTime
+        +estaValida() Boolean
+        +redefinir(novaSenha : String) void
+    }
+
+    %% ───────────── Académico ─────────────
+    class Curso {
+        -id : Integer
+        -nome : String
+        -descricao : String [0..1]
+        -duracaoAnos : Integer
+        -valorPropina : Decimal
+        -ativo : Boolean
+    }
+
+    class Propina {
+        -id : Integer
+        -descricao : String
+        -mes : Integer
+        -anoLetivo : Integer
+        -valor : Decimal
+        -multa : Decimal
+        -valorTotal : Decimal
+        -dataVencimento : Date
+        -dataPagamento : DateTime [0..1]
+        -estado : EstadoPropina
+        -ativo : Boolean
+        +estaVencida(data : Date) Boolean
+        +calcularMulta(data : Date) Decimal
+        +podeSerPaga() Boolean
+    }
+
+    class Pagamento {
+        -id : Integer
+        -valor : Decimal
+        -metodo : MetodoPagamento
+        -referencia : String
+        -comprovante : String [0..1]
+        -dataPagamento : DateTime
+        -estado : EstadoPagamento
+        -observacoes : String [0..1]
+        +gerarRecibo() Recibo
+    }
+
+    %% ───────────── Carteira digital ─────────────
+    class Carteira {
+        -id : Integer
+        -saldo : Decimal
+        -criadoEm : DateTime
+        -atualizadoEm : DateTime
+        +carregar(valor : Decimal, metodo : MetodoPagamento) MovimentoCarteira
+        +pagarPropinas(propinas : List~Propina~) List~Pagamento~
+        +temSaldoPara(valor : Decimal) Boolean
+        +extracto(pagina : Integer, limite : Integer) List~MovimentoCarteira~
+    }
+
+    class MovimentoCarteira {
+        -id : Integer
+        -tipo : TipoMovimento
+        -categoria : CategoriaMovimento
+        -valor : Decimal
+        -saldoAnterior : Decimal
+        -saldoPosterior : Decimal
+        -metodo : MetodoPagamento
+        -referencia : String
+        -lote : String [0..1]
+        -descricao : String [0..1]
+        -criadoEm : DateTime
+    }
+
+    class Recibo {
+        <<transient>>
+        -numero : String
+        -emitidoEm : DateTime
+        -segundaVia : Boolean
+        -emitidoPor : String [0..1]
+        +total() Decimal
+        +valorPorExtenso() String
+        +gerarPDF() Ficheiro
+    }
+
+    %% ───────────── Enumerações ─────────────
+    class Periodo {
+        <<enumeration>>
+        MANHA
+        TARDE
+        NOITE
+    }
+    class EstadoPropina {
+        <<enumeration>>
+        PENDENTE
+        ATRASADO
+        PAGO
+    }
+    class EstadoPagamento {
+        <<enumeration>>
+        PENDENTE
+        CONFIRMADO
+    }
+    class MetodoPagamento {
+        <<enumeration>>
+        MULTICAIXA
+        TRANSFERENCIA
+        DEPOSITO
+        EXPRESS
+        CARTEIRA
+    }
+    class TipoMovimento {
+        <<enumeration>>
+        CREDITO
+        DEBITO
+    }
+    class CategoriaMovimento {
+        <<enumeration>>
+        CARREGAMENTO
+        PAGAMENTO_PROPINA
+    }
+
+    %% ───────────── Generalização ─────────────
+    Usuario <|-- Aluno
+    Usuario <|-- Tesoureiro
+    Usuario <|-- Administrador
+
+    %% ───────────── Associações ─────────────
+    Curso "1" <-- "0..*" Aluno : inscrito em
+    Aluno "1" *-- "0..*" Propina : deve
+    Aluno "1" *-- "0..1" Carteira : possui
+    Propina "1" <-- "0..*" Pagamento : liquida
+    Carteira "1" *-- "0..*" MovimentoCarteira : regista
+    MovimentoCarteira "0..1" -- "0..1" Pagamento : origina
+    MovimentoCarteira "0..*" --> "0..1" Propina : refere
+    Usuario "0..1" <-- "0..*" MovimentoCarteira : efectuado por
+    Usuario "1" *-- "0..*" RedefinicaoSenha : pede
+
+    %% ───────────── Dependências ─────────────
+    Pagamento ..> Recibo : «create»

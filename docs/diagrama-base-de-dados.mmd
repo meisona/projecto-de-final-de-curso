@@ -1,0 +1,116 @@
+---
+title: ISPEKA — Sistema de Pagamento de Propinas (base de dados isuka_db)
+---
+%% Diagrama entidade-relacionamento (Mermaid). Pode ser editado e pré-visualizado em https://mermaid.live
+erDiagram
+    direction LR
+    USUARIOS {
+        int id PK
+        varchar(100) nome
+        varchar(100) email UK
+        varchar(255) senha "hash bcrypt"
+        varchar(20) tipo "aluno | admin | tesoureiro"
+        tinyint ativo
+        int tentativas_falhadas "bloqueia à 3.ª"
+        datetime bloqueado_em "NULL = activa"
+        datetime criado_em
+        datetime atualizado_em
+    }
+
+    CURSOS {
+        int id PK
+        varchar(100) nome
+        text descricao
+        int duracao_anos
+        decimal valor_propina
+        tinyint ativo
+    }
+
+    ALUNOS {
+        int id PK
+        int usuario_id FK
+        varchar(20) numero_matricula UK "login do estudante"
+        varchar(20) bi
+        varchar(20) telefone
+        text endereco
+        int curso_id FK
+        enum periodo "manha | tarde | noite"
+        int ano_ingresso
+        int ano_atual
+    }
+
+    PROPINAS {
+        int id PK
+        int aluno_id FK
+        varchar(100) descricao
+        int mes
+        int ano_letivo
+        decimal valor
+        decimal multa "15% após vencimento"
+        decimal valor_total
+        date data_vencimento
+        datetime data_pagamento
+        varchar(20) status "pendente | atrasado | pago"
+        tinyint tem_multa
+        tinyint ativo
+        datetime criado_em
+    }
+
+    PAGAMENTOS {
+        int id PK
+        int propina_id FK
+        decimal valor
+        varchar(50) metodo_pagamento "carteira | multicaixa | ..."
+        varchar(100) referencia
+        varchar(255) comprovante
+        datetime data_pagamento
+        varchar(20) status "pendente | confirmado"
+        text observacoes
+    }
+
+    CARTEIRAS {
+        int id PK
+        int aluno_id FK,UK "uma por aluno"
+        decimal saldo "CHECK saldo >= 0"
+        datetime criado_em
+        datetime atualizado_em
+    }
+
+    MOVIMENTOS_CARTEIRA {
+        int id PK
+        int carteira_id FK
+        enum tipo "credito | debito"
+        varchar(30) categoria "carregamento | pagamento_propina"
+        decimal valor "CHECK valor > 0"
+        decimal saldo_anterior
+        decimal saldo_posterior
+        varchar(30) metodo
+        varchar(40) referencia UK "CAR-… / PAG-…"
+        varchar(40) lote "LOT-… (várias propinas)"
+        varchar(255) descricao
+        int propina_id FK
+        int pagamento_id FK
+        int usuario_id "quem fez (sem FK)"
+        datetime criado_em
+    }
+
+    REDEFINICOES_SENHA {
+        int id PK
+        int usuario_id FK
+        char(64) token_hash UK "SHA-256 do token"
+        datetime expira_em "30 min"
+        datetime usado_em
+        varchar(45) ip
+        datetime criado_em
+    }
+
+    USUARIOS ||--o| ALUNOS : "é (perfil aluno)"
+    CURSOS ||--o{ ALUNOS : "inscreve"
+    ALUNOS ||--o{ PROPINAS : "deve"
+    ALUNOS ||--o| CARTEIRAS : "possui"
+    PROPINAS ||--o{ PAGAMENTOS : "é paga por"
+    CARTEIRAS ||--o{ MOVIMENTOS_CARTEIRA : "regista"
+    PROPINAS |o--o{ MOVIMENTOS_CARTEIRA : "referida em"
+    PAGAMENTOS |o--o| MOVIMENTOS_CARTEIRA : "origina"
+    USUARIOS ||--o{ REDEFINICOES_SENHA : "pede"
+    USUARIOS |o..o{ MOVIMENTOS_CARTEIRA : "efectua"

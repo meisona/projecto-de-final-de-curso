@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-sand-50 text-gray-800 antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+
+  /* Números alinhados em tabelas e valores monetários */
+  table, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-400 ring-offset-2;
+  }
+}
+
+@layer components {
+  /* ---------- Ícones (Flaticon UIcons) ---------- */
+  /* Quadrado de 1em centrado, para alinhar com o texto e dentro de botões */
+  .icone {
+    @apply inline-flex items-center justify-center shrink-0 not-italic;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    font-size: 1.1em;
+  }
+  .icone::before {
+    display: block;
+    line-height: 1;
+  }
+
+  /* ---------- Botões ---------- */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800
+      text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors duration-150
+      disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 active:bg-accent-700
+      text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors duration-150
+      disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 bg-white border border-gray-300 hover:bg-gray-50
+      text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-150
+      disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* ---------- Superfícies ---------- */
+  .card {
+    @apply bg-white rounded-xl border border-gray-200/70 shadow-card p-4 sm:p-6;
+  }
+
+  .page-title {
+    @apply text-xl sm:text-2xl font-bold text-gray-900;
+  }
+
+  .page-subtitle {
+    @apply text-sm text-gray-500 mt-1;
+  }
+
+  .section-title {
+    @apply text-base sm:text-lg font-semibold text-gray-900;
+  }
+
+  /* ---------- Formulários ---------- */
+  .input-field {
+    @apply w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400
+      focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-colors duration-150;
+  }
+
+  /* ---------- Etiquetas ---------- */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap;
+  }
+  .badge-success { @apply badge bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-200; }
+  .badge-warning { @apply badge bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200; }
+  .badge-danger  { @apply badge bg-red-50 text-red-700 ring-1 ring-inset ring-red-200; }
+  .badge-neutral { @apply badge bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-200; }
+
+  /* ---------- Cartões de indicadores ---------- */
+  .stat-icon {
+    @apply flex items-center justify-center w-11 h-11 rounded-xl shrink-0 text-xl;
+  }
+}
+
+@layer base {
+  /* Tabelas dentro de contentores com scroll horizontal: largura mínima
+     para as colunas não se espremerem em ecrãs pequenos. */
+  .overflow-x-auto > table {
+    min-width: 40rem;
+  }
+  th {
+    white-space: nowrap;
+  }
+}
